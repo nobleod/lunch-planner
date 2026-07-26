@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sci-Fi Lunch Protocol Planner</title>
+  <style>
+    :root {
+      --bg-color: #080b10;
+      --card-bg: rgba(16, 23, 38, 0.75);
+      --border-color: #1e2d4a;
+      --accent-cyan: #00f0ff;
+      --accent-blue: #7000ff;
+      --text-main: #e0f7fc;
+      --text-dim: #6c89a9;
+      --glow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      background-image: 
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Header Styling */
+    header {
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      margin-top: 0.5rem;
+    }
+
+    /* Days Planner Grid */
+    .planner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .day-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.2rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-cyan);
+      box-shadow: var(--glow);
+    }
+
+    .day-card:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow);
+    }
+
+    .day-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-title span {
+      font-size: 0.7rem;
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.75rem;
+      background: rgba(8, 11, 16, 0.8);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 4px;
+      outline: none;
+      font-size: 0.9rem;
+      transition: border-color 0.3s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+    }
+
+    .custom-input {
+      display: none;
+    }
+
+    .custom-input.visible {
+      display: block;
+    }
+
+    /* Live Preview Section */
+    .preview-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.8rem;
+    }
+
+    .preview-header h2 {
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .btn-copy {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #000;
+      font-weight: 700;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+      box-shadow: var(--glow);
+    }
+
+    .btn-copy:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-copy:active {
+      transform: translateY(1px);
+    }
+
+    .preview-content {
+      background: rgba(5, 8, 12, 0.9);
+      border: 1px solid var(--border-color);
+      padding: 1rem;
+      border-radius: 4px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--accent-cyan);
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-cyan);
+      color: #000;
+      padding: 0.8rem 1.5rem;
+      border-radius: 4px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      box-shadow: var(--glow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Lunch Protocol</h1>
+      <p>System Schedule // Mon — Fri Meal Configuration</p>
+    </header>
+
+    <!-- Days Input Section -->
+    <main class="planner-grid">
+      
+      <!-- Monday -->
+      <div class="day-card">
+        <div class="day-title">Monday <span>01</span></div>
+        <div class="form-group">
+          <select class="meal-select" data-day="Monday">
+            <option value="Select Meal...">-- Select Option --</option>
+            <option value="Chicken">Chicken</option>
+            <option value="Sandwich">Sandwich</option>
+            <option value="Fish">Fish</option>
+            <option value="Pasta">Pasta</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Quiche">Quiche</option>
+            <option value="Eggs">Eggs</option>
+            <option value="Custom">Custom Dish...</option>
+          </select>
+          <input type="text" class="custom-input" placeholder="Enter custom meal..." data-day="Monday">
+        </div>
+      </div>
+
+      <!-- Tuesday -->
+      <div class="day-card">
+        <div class="day-title">Tuesday <span>02</span></div>
+        <div class="form-group">
+          <select class="meal-select" data-day="Tuesday">
+            <option value="Select Meal...">-- Select Option --</option>
+            <option value="Chicken">Chicken</option>
+            <option value="Sandwich">Sandwich</option>
+            <option value="Fish">Fish</option>
+            <option value="Pasta">Pasta</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Quiche">Quiche</option>
+            <option value="Eggs">Eggs</option>
+            <option value="Custom">Custom Dish...</option>
+          </select>
+          <input type="text" class="custom-input" placeholder="Enter custom meal..." data-day="Tuesday">
+        </div>
+      </div>
+
+      <!-- Wednesday -->
+      <div class="day-card">
+        <div class="day-title">Wednesday <span>03</span></div>
+        <div class="form-group">
+          <select class="meal-select" data-day="Wednesday">
+            <option value="Select Meal...">-- Select Option --</option>
+            <option value="Chicken">Chicken</option>
+            <option value="Sandwich">Sandwich</option>
+            <option value="Fish">Fish</option>
+            <option value="Pasta">Pasta</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Quiche">Quiche</option>
+            <option value="Eggs">Eggs</option>
+            <option value="Custom">Custom Dish...</option>
+          </select>
+          <input type="text" class="custom-input" placeholder="Enter custom meal..." data-day="Wednesday">
+        </div>
+      </div>
+
+      <!-- Thursday -->
+      <div class="day-card">
+        <div class="day-title">Thursday <span>04</span></div>
+        <div class="form-group">
+          <select class="meal-select" data-day="Thursday">
+            <option value="Select Meal...">-- Select Option --</option>
+            <option value="Chicken">Chicken</option>
+            <option value="Sandwich">Sandwich</option>
+            <option value="Fish">Fish</option>
+            <option value="Pasta">Pasta</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Quiche">Quiche</option>
+            <option value="Eggs">Eggs</option>
+            <option value="Custom">Custom Dish...</option>
+          </select>
+          <input type="text" class="custom-input" placeholder="Enter custom meal..." data-day="Thursday">
+        </div>
+      </div>
+
+      <!-- Friday -->
+      <div class="day-card">
+        <div class="day-title">Friday <span>05</span></div>
+        <div class="form-group">
+          <select class="meal-select" data-day="Friday">
+            <option value="Select Meal...">-- Select Option --</option>
+            <option value="Chicken">Chicken</option>
+            <option value="Sandwich">Sandwich</option>
+            <option value="Fish">Fish</option>
+            <option value="Pasta">Pasta</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Quiche">Quiche</option>
+            <option value="Eggs">Eggs</option>
+            <option value="Custom">Custom Dish...</option>
+          </select>
+          <input type="text" class="custom-input" placeholder="Enter custom meal..." data-day="Friday">
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Preview & Copy Section -->
+    <section class="preview-section">
+      <div class="preview-header">
+        <h2>Live Protocol Output</h2>
+        <button class="btn-copy" id="copyBtn">Copy Data</button>
+      </div>
+      <div class="preview-content" id="previewOutput"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Copied to Clipboard!</div>
+
+  <script>
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    const selects = document.querySelectorAll('.meal-select');
+    const customInputs = document.querySelectorAll('.custom-input');
+    const previewOutput = document.getElementById('previewOutput');
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+
+    function updatePreview() {
+      let outputText = "=== WEEKLY LUNCH PLAN ===\n\n";
+
+      days.forEach(day => {
+        const select = document.querySelector(`.meal-select[data-day="${day}"]`);
+        const customInput = document.querySelector(`.custom-input[data-day="${day}"]`);
+        
+        let selectedValue = select.value;
+
+        if (selectedValue === "Custom") {
+          const customText = customInput.value.trim();
+          selectedValue = customText !== "" ? customText : "[Custom Meal Pending]";
+        }
+
+        outputText += `${day}: ${selectedValue}\n`;
+      });
+
+      previewOutput.textContent = outputText;
+    }
+
+    // Handle Dropdown and Custom Input Visibility
+    selects.forEach(select => {
+      select.addEventListener('change', (e) => {
+        const day = e.target.getAttribute('data-day');
+        const customInput = document.querySelector(`.custom-input[data-day="${day}"]`);
+
+        if (e.target.value === 'Custom') {
+          customInput.classList.add('visible');
+          customInput.focus();
+        } else {
+          customInput.classList.remove('visible');
+        }
+        updatePreview();
+      });
+    });
+
+    // Listen to typing in custom inputs
+    customInputs.forEach(input => {
+      input.addEventListener('input', updatePreview);
+    });
+
+    // Copy Button Functionality
+    copyBtn.addEventListener('click', () => {
+      const textToCopy = previewOutput.textContent;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+      });
+    });
+
+    // Initialize Preview
+    updatePreview();
+  </script>
+</body>
+</html>
